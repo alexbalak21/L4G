@@ -1,79 +1,143 @@
 ######################################################
 ## PROGRAMME SUBALH9 : UTILISATION DES REQUETES ET CR
 ## CREATION JLE - 01/02/2022
-## 16/12/2026 : BKV - GESTION DE LA LANGUE POUR YRAL
+## 16/12/2026 : Trad Requetes BKV - GESTION DE LA LANGUE ET ENTETES POUR YRAL
 ######################################################
 
-$ACTION 
-Case ACTION 
+$ACTION
+Case ACTION
+    When "OUVRE"     : Gosub INIT_YRAL
+    When "DEBUT"     : Gosub INIT_YRAL
     When "AV_EXEREQ" : Gosub AV_EXEREQ
     When "AP_EXEREQ" : Gosub AP_EXEREQ
-Endcase 
-Return 
+    When "FIN"       : Gosub RESTORE_LANG
+Endcase
+Return
 
-$AV_EXEREQ
-# BKV : Choix temporaire de la langue avant l'exécution de la requête YRAL
-If LISTE = "YRAL"
-    # Déclaration d'une variable globale pour sauvegarder la langue d'origine de l'utilisateur
+$INIT_YRAL
+# BKV : Demande de la langue avant l affichage du tableau
+Local Char WCOD(20)
+If dim(LISTE) > 0 : WCOD = LISTE : Endif
+If WCOD = "" & dim([M:ALH0]COD) > 0 : WCOD = [M:ALH0]COD : Endif
+
+If WCOD = "YRAL"
     If dim(GSAV_LANG) <= 0
         Global Char GSAV_LANG(GLONLAN)
     Endif
-    GSAV_LANG = GLANGUE
+    If GSAV_LANG = ""
+        GSAV_LANG = GLANGUE
+    Endif
 
     Local Char YLANG(GLONLAN)
     Local Integer OK
     YLANG = GLANGUE
     OK = 0
 
-    # BKV : Fenêtre de saisie avec sélection des langues Sage X3 (Type "LAN")
-    Call SAICAR(YLANG, "Choix de la langue", "Langue d'édition", "LAN", 0, GLONLAN, "", OK) From GESECRAN
+    # BKV : Fenetre de saisie avec selection des langues Sage X3
+    Call SAICAR(YLANG, "Choix de la langue", "Langue d edition", "LAN", 0, GLONLAN, "", OK) From GESECRAN
 
-    # BKV : Application de la langue choisie si l'utilisateur a validé (OK = 2)
     If OK = 2 & YLANG <> ""
         GLANGUE = toupper(YLANG)
     Endif
 Endif
 Return
 
-$AP_EXEREQ 
-# BKV : Restauration de la langue d'origine de l'utilisateur juste après l'exécution
-If LISTE = "YRAL" & dim(GSAV_LANG) > 0 & GSAV_LANG <> ""
+$AV_EXEREQ
+# BKV : Mise a jour forcee des en-tetes de colonnes (ATEXTRA)
+If LISTE = "YRAL"
+    If dim(GSAV_LANG) <= 0 | GSAV_LANG = ""
+        Gosub INIT_YRAL
+    Endif
+
+    # BKV : Rafraichissement des libelles de colonnes depuis ATEXTRA
+    Gosub MAJ_ENTETES_YRAL
+Endif
+Return
+
+$MAJ_ENTETES_YRAL
+# BKV : Lecture des traductions dans ATEXTRA (ALISTED / INTITLIG)
+If clalev([F:ALD]) = 0 : Local File ALISTED [ALD] : Endif
+Local Char WTITRE(80)
+Local Integer WCOL
+
+WCOL = 0
+# Utilisation de la cle ALD1 (COD + ORD) sans clause Order By
+For [ALD]ALD1 Where COD = "YRAL" & STREND <> 3
+    WCOL += 1
+    WTITRE = func AFNC.TEXTRALAN(GLANGUE, "ALISTED", "INTITLIG", "YRAL", num$([F:ALD]LIG))
+    If WTITRE <> ""
+        Case WCOL
+            When 1  : Chgtzn [M:LST]C1  With WTITRE
+            When 2  : Chgtzn [M:LST]C2  With WTITRE
+            When 3  : Chgtzn [M:LST]C3  With WTITRE
+            When 4  : Chgtzn [M:LST]C4  With WTITRE
+            When 5  : Chgtzn [M:LST]C5  With WTITRE
+            When 6  : Chgtzn [M:LST]C6  With WTITRE
+            When 7  : Chgtzn [M:LST]C7  With WTITRE
+            When 8  : Chgtzn [M:LST]C8  With WTITRE
+            When 9  : Chgtzn [M:LST]C9  With WTITRE
+            When 10 : Chgtzn [M:LST]C10 With WTITRE
+            When 11 : Chgtzn [M:LST]C11 With WTITRE
+            When 12 : Chgtzn [M:LST]C12 With WTITRE
+            When 13 : Chgtzn [M:LST]C13 With WTITRE
+            When 14 : Chgtzn [M:LST]C14 With WTITRE
+            When 15 : Chgtzn [M:LST]C15 With WTITRE
+            When 16 : Chgtzn [M:LST]C16 With WTITRE
+            When 17 : Chgtzn [M:LST]C17 With WTITRE
+            When 18 : Chgtzn [M:LST]C18 With WTITRE
+            When 19 : Chgtzn [M:LST]C19 With WTITRE
+            When 20 : Chgtzn [M:LST]C20 With WTITRE
+            When 21 : Chgtzn [M:LST]C21 With WTITRE
+            When 22 : Chgtzn [M:LST]C22 With WTITRE
+            When 23 : Chgtzn [M:LST]C23 With WTITRE
+            When 24 : Chgtzn [M:LST]C24 With WTITRE
+            When 25 : Chgtzn [M:LST]C25 With WTITRE
+        Endcase
+    Endif
+Next
+Return
+
+$AP_EXEREQ
+# Compteur d utilisation des requetes
+If func AFNC.ACTIV("YUTIL") > 0 and GHISTO = 0
+    Local Integer Y_OUVYUQ
+    Y_OUVYUQ = 0
+    If clalev([YUQ]) = 0 : Local File YUTILREQ [YUQ] : Y_OUVYUQ = 1 : Endif
+    Trbegin [YUQ]
+    Read [YUQ]YUQ0 = LISTE
+    If fstat <> 0
+        [F:YUQ]COD = LISTE
+        [F:YUQ]YDATDER = date$
+        [F:YUQ]YUTIDER = GUSER
+        [F:YUQ]YDATPRE = date$
+        [F:YUQ]YUTIPRE = GUSER
+        [F:YUQ]YNBUTIL = 1
+        Write [YUQ]
+        If fstat <> 0
+            Rollback
+        Else
+            Commit
+        Endif
+    Else
+        [F:YUQ]YDATDER = date$
+        [F:YUQ]YUTIDER = GUSER
+        [F:YUQ]YNBUTIL += 1
+        Rewrite [YUQ]
+        If fstat <> 0
+            Rollback
+        Else
+            Commit
+        Endif
+    Endif
+
+    If Y_OUVYUQ = 1 : Close File [YUQ] : Endif
+Endif
+Return
+
+$RESTORE_LANG
+# BKV : Restauration de la langue d origine a la fermeture
+If dim(GSAV_LANG) > 0 & GSAV_LANG <> ""
     GLANGUE = GSAV_LANG
     GSAV_LANG = ""
 Endif
-
-# Compteur d'utilisation des requêtes
-If func AFNC.ACTIV("YUTIL") > 0 and GHISTO = 0
-    Local Integer Y_OUVYUQ 
-    Y_OUVYUQ = 0 
-    If clalev([YUQ]) = 0 : Local File YUTILREQ [YUQ] : Y_OUVYUQ = 1 : Endif 
-    Trbegin [YUQ] 
-    Read [YUQ]YUQ0 = LISTE 
-    If fstat <> 0 
-        [F:YUQ]COD = LISTE 
-        [F:YUQ]YDATDER = date$ 
-        [F:YUQ]YUTIDER = GUSER 
-        [F:YUQ]YDATPRE = date$ 
-        [F:YUQ]YUTIPRE = GUSER 
-        [F:YUQ]YNBUTIL = 1 
-        Write [YUQ] 
-        If fstat <> 0 
-            Rollback 
-        Else 
-            Commit 
-        Endif 
-    Else 
-        [F:YUQ]YDATDER = date$ 
-        [F:YUQ]YUTIDER = GUSER 
-        [F:YUQ]YNBUTIL += 1 
-        Rewrite [YUQ] 
-        If fstat <> 0 
-            Rollback 
-        Else 
-            Commit 
-        Endif 
-    Endif 
-    
-    If Y_OUVYUQ = 1 : Close File [YUQ] : Endif 
-Endif 
 Return
