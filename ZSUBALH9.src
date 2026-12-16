@@ -1,26 +1,20 @@
 ######################################################
 ## PROGRAMME SUBALH9 : UTILISATION DES REQUETES ET CR
 ## CREATION JLE - 01/02/2022
-## 16/12/2026 : Trad Requetes BKV - GESTION DE LA LANGUE ET ENTETES POUR YRAL
+## MODIF BKV - GESTION COMPLETE DE LA LANGUE SUR EXECUTER (YRAL)
 ######################################################
 
 $ACTION
 Case ACTION
-    When "OUVRE"     : Gosub INIT_YRAL
-    When "DEBUT"     : Gosub INIT_YRAL
     When "AV_EXEREQ" : Gosub AV_EXEREQ
     When "AP_EXEREQ" : Gosub AP_EXEREQ
     When "FIN"       : Gosub RESTORE_LANG
 Endcase
 Return
 
-$INIT_YRAL
-# BKV : Demande de la langue avant l affichage du tableau
-Local Char WCOD(20)
-If dim(LISTE) > 0 : WCOD = LISTE : Endif
-If WCOD = "" & dim([M:ALH0]COD) > 0 : WCOD = [M:ALH0]COD : Endif
-
-If WCOD = "YRAL"
+$AV_EXEREQ
+# BKV : Saisie de la langue au clic sur Executer pour la requete YRAL
+If LISTE = "YRAL"
     If dim(GSAV_LANG) <= 0
         Global Char GSAV_LANG(GLONLAN)
     Endif
@@ -33,37 +27,30 @@ If WCOD = "YRAL"
     YLANG = GLANGUE
     OK = 0
 
-    # BKV : Fenetre de saisie avec selection des langues Sage X3
+    # BKV : Ouverture de la fenetre de choix de langue au clic sur Executer
     Call SAICAR(YLANG, "Choix de la langue", "Langue d edition", "LAN", 0, GLONLAN, "", OK) From GESECRAN
 
     If OK = 2 & YLANG <> ""
         GLANGUE = toupper(YLANG)
     Endif
+
+    # BKV : Mise a jour des en-tetes et des menus locaux dans la langue choisie
+    Gosub MAJ_TRADUCTIONS_YRAL
 Endif
 Return
 
-$AV_EXEREQ
-# BKV : Mise a jour forcee des en-tetes de colonnes (ATEXTRA)
-If LISTE = "YRAL"
-    If dim(GSAV_LANG) <= 0 | GSAV_LANG = ""
-        Gosub INIT_YRAL
-    Endif
-
-    # BKV : Rafraichissement des libelles de colonnes depuis ATEXTRA
-    Gosub MAJ_ENTETES_YRAL
-Endif
-Return
-
-$MAJ_ENTETES_YRAL
-# BKV : Lecture des traductions dans ATEXTRA (ALISTED / INTITLIG)
+$MAJ_TRADUCTIONS_YRAL
+# BKV : Traduction des en-tetes (ATEXTRA) et des menus locaux (Chgfmt)
 If clalev([F:ALD]) = 0 : Local File ALISTED [ALD] : Endif
+If clalev([F:ATY]) = 0 : Local File ATYPE   [ATY] : Endif
 Local Char WTITRE(80)
-Local Integer WCOL
+Local Integer WCOL , WNOLIB
 
 WCOL = 0
-# Utilisation de la cle ALD1 (COD + ORD) sans clause Order By
 For [ALD]ALD1 Where COD = "YRAL" & STREND <> 3
     WCOL += 1
+
+    # 1. Traduction de l'en-tete de colonne depuis ATEXTRA
     WTITRE = func AFNC.TEXTRALAN(GLANGUE, "ALISTED", "INTITLIG", "YRAL", num$([F:ALD]LIG))
     If WTITRE <> ""
         Case WCOL
@@ -94,7 +81,52 @@ For [ALD]ALD1 Where COD = "YRAL" & STREND <> 3
             When 25 : Chgtzn [M:LST]C25 With WTITRE
         Endcase
     Endif
+
+    # 2. Identification du numero de menu local (ex: 1 = Non/Oui, 280 = Etat credit)
+    WNOLIB = [F:ALD]NOLIB
+    If WNOLIB = 0
+        Read [ATY]CODTYP = [F:ALD]CODTYP
+        If !fstat & [F:ATY]TYPTYP = 1
+            WNOLIB = [F:ATY]NOLIB
+        Endif
+    Endif
+
+    # 3. Rechargement du menu local dans le masque [M:LST] avec la langue GLANGUE active
+    If WNOLIB > 0
+        Gosub RECHARGE_MENU_LOCAL
+    Endif
 Next
+Return
+
+$RECHARGE_MENU_LOCAL
+# BKV : Force le rechargement du format menu local dans la langue GLANGUE active
+Case WCOL
+    When 1  : Chgfmt [M:LST]C1  With "M:" + num$(WNOLIB)
+    When 2  : Chgfmt [M:LST]C2  With "M:" + num$(WNOLIB)
+    When 3  : Chgfmt [M:LST]C3  With "M:" + num$(WNOLIB)
+    When 4  : Chgfmt [M:LST]C4  With "M:" + num$(WNOLIB)
+    When 5  : Chgfmt [M:LST]C5  With "M:" + num$(WNOLIB)
+    When 6  : Chgfmt [M:LST]C6  With "M:" + num$(WNOLIB)
+    When 7  : Chgfmt [M:LST]C7  With "M:" + num$(WNOLIB)
+    When 8  : Chgfmt [M:LST]C8  With "M:" + num$(WNOLIB)
+    When 9  : Chgfmt [M:LST]C9  With "M:" + num$(WNOLIB)
+    When 10 : Chgfmt [M:LST]C10 With "M:" + num$(WNOLIB)
+    When 11 : Chgfmt [M:LST]C11 With "M:" + num$(WNOLIB)
+    When 12 : Chgfmt [M:LST]C12 With "M:" + num$(WNOLIB)
+    When 13 : Chgfmt [M:LST]C13 With "M:" + num$(WNOLIB)
+    When 14 : Chgfmt [M:LST]C14 With "M:" + num$(WNOLIB)
+    When 15 : Chgfmt [M:LST]C15 With "M:" + num$(WNOLIB)
+    When 16 : Chgfmt [M:LST]C16 With "M:" + num$(WNOLIB)
+    When 17 : Chgfmt [M:LST]C17 With "M:" + num$(WNOLIB)
+    When 18 : Chgfmt [M:LST]C18 With "M:" + num$(WNOLIB)
+    When 19 : Chgfmt [M:LST]C19 With "M:" + num$(WNOLIB)
+    When 20 : Chgfmt [M:LST]C20 With "M:" + num$(WNOLIB)
+    When 21 : Chgfmt [M:LST]C21 With "M:" + num$(WNOLIB)
+    When 22 : Chgfmt [M:LST]C22 With "M:" + num$(WNOLIB)
+    When 23 : Chgfmt [M:LST]C23 With "M:" + num$(WNOLIB)
+    When 24 : Chgfmt [M:LST]C24 With "M:" + num$(WNOLIB)
+    When 25 : Chgfmt [M:LST]C25 With "M:" + num$(WNOLIB)
+Endcase
 Return
 
 $AP_EXEREQ
@@ -135,7 +167,7 @@ Endif
 Return
 
 $RESTORE_LANG
-# BKV : Restauration de la langue d origine a la fermeture
+# BKV : Restauration de la langue d origine a la fermeture de l ecran
 If dim(GSAV_LANG) > 0 & GSAV_LANG <> ""
     GLANGUE = GSAV_LANG
     GSAV_LANG = ""
