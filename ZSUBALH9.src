@@ -28,7 +28,7 @@ If LISTE = "YRAL"
     OK = 0
 
     # BKV : Ouverture de la fenetre de choix de langue au clic sur Executer
-    Call SAICAR(YLANG, "Choix de la langue", "Langue d edition", "LAN", 0, GLONLAN, "", OK) From GESECRAN
+        Call SAICAR(YLANG, "Choix de la langue", "Langue d edition", "LAN", 0, GLONLAN, "", OK) From GESECRAN
 
     If OK = 2 & YLANG <> ""
         GLANGUE = toupper(YLANG)
