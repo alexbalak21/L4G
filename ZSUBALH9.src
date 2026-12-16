@@ -1,15 +1,46 @@
 ######################################################
 ## PROGRAMME SUBALH9 : UTILISATION DES REQUETES ET CR
 ## CREATION JLE - 01/02/2022
+## MODIF BKV - GESTION DE LA LANGUE POUR YRAL
 ######################################################
 
 $ACTION 
 Case ACTION 
+    When "AV_EXEREQ" : Gosub AV_EXEREQ
     When "AP_EXEREQ" : Gosub AP_EXEREQ
-     When "AV_EXEREQ" : Gosub TEST_YRAL
 Endcase 
 Return 
+
+$AV_EXEREQ
+# BKV : Choix temporaire de la langue avant l'exécution de la requête YRAL
+If LISTE = "YRAL"
+    # Déclaration d'une variable globale pour sauvegarder la langue d'origine de l'utilisateur
+    If dim(GSAV_LANG) <= 0
+        Global Char GSAV_LANG(GLONLAN)
+    Endif
+    GSAV_LANG = GLANGUE
+
+    Local Char YLANG(GLONLAN)
+    YLANG = GLANGUE
+
+    # BKV : Fenêtre de saisie pour choisir le code langue (ex : FRA, ENG, SPA)
+    Call SAISIE(YLANG, "LAN", "Langue d'édition (ex: FRA, ENG)") From GESECRAN
+
+    # BKV : Application de la langue choisie si la saisie n'est pas vide
+    If YLANG <> ""
+        GLANGUE = toupper(YLANG)
+    Endif
+Endif
+Return
+
 $AP_EXEREQ 
+# BKV : Restauration de la langue d'origine de l'utilisateur juste après l'exécution
+If LISTE = "YRAL" & dim(GSAV_LANG) > 0 & GSAV_LANG <> ""
+    GLANGUE = GSAV_LANG
+    GSAV_LANG = ""
+Endif
+
+# Compteur d'utilisation des requêtes
 If func AFNC.ACTIV("YUTIL") > 0 and GHISTO = 0
     Local Integer Y_OUVYUQ 
     Y_OUVYUQ = 0 
@@ -42,14 +73,5 @@ If func AFNC.ACTIV("YUTIL") > 0 and GHISTO = 0
     Endif 
     
     If Y_OUVYUQ = 1 : Close File [YUQ] : Endif 
-
 Endif 
-Return 
-
-
-$TEST_YRAL
-
-If LISTE = "YRAL"
-    Infbox "Execution de la requete YRAL"
-Endif
 Return
