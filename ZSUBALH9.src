@@ -1,7 +1,7 @@
 ######################################################
 ## PROGRAMME ZSUBALH9 : UTILISATION DES REQUETES ET CR
 ## 01/02/22 - JLE - COMPTEUR D UTILISATION DES REQUETES
-## 16/12/26 - BKV - ENTETES POUR YRAL
+## 16/12/26 - BKV - ENTETES MULTILANGUES POUR REQUETES PARAMETREES
 ######################################################
 
 $ACTION
@@ -13,21 +13,21 @@ Return
 
 $AV_EXEREQ
 # BKV : Traduction des en-tetes de colonnes depuis ATEXTRA dans la langue choisie
-If LISTE = "YRAL"
-    Gosub MAJ_ENTETES_YRAL
+If func SPEALH.YEST_TRADUISIBLE(LISTE) = 1
+    Gosub MAJ_ENTETES
 Endif
 Return
 
-$MAJ_ENTETES_YRAL
-# BKV : Parcours des colonnes affichees de YRAL et application des libelles traduits
+$MAJ_ENTETES
+# BKV : Parcours dynamique des colonnes de la requete active (LISTE)
 If clalev([F:ALD]) = 0 : Local File ALISTED [ALD] : Endif
 Local Char WTITRE(80)
 Local Integer WCOL
 
 WCOL = 0
-For [ALD]ALD1 Where COD = "YRAL" & STREND <> 3
+For [ALD]ALD1 Where COD = LISTE & STREND <> 3
     WCOL += 1
-    WTITRE = func AFNC.TEXTRALAN(GLANGUE, "ALISTED", "INTITLIG", "YRAL", num$([F:ALD]LIG))
+    WTITRE = func AFNC.TEXTRALAN(GLANGUE, "ALISTED", "INTITLIG", LISTE, num$([F:ALD]LIG))
     If WTITRE <> ""
         Case WCOL
             When 1  : Chgtzn [M:LST]C1  With WTITRE
