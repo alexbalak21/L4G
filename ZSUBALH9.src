@@ -5,7 +5,8 @@
 
 $ACTION 
 Case ACTION 
-    When "AP_EXEREQ" : Gosub AP_EXEREQ 
+    When "AP_EXEREQ" : Gosub AP_EXEREQ
+     When "AV_EXEREQ" : Gosub TEST_YRAL
 Endcase 
 Return 
 $AP_EXEREQ 
@@ -44,3 +45,11 @@ If func AFNC.ACTIV("YUTIL") > 0 and GHISTO = 0
 
 Endif 
 Return 
+
+
+$TEST_YRAL
+
+If LISTE = "YRAL"
+    Infbox "Execution de la requete YRAL"
+Endif
+Return
