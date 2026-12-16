@@ -1,7 +1,7 @@
 ######################################################
 ## PROGRAMME SUBALH9 : UTILISATION DES REQUETES ET CR
 ## CREATION JLE - 01/02/2022
-## MODIF BKV - GESTION DE LA LANGUE POUR YRAL
+## 16/12/2026 : BKV - GESTION DE LA LANGUE POUR YRAL
 ######################################################
 
 $ACTION 
@@ -21,13 +21,15 @@ If LISTE = "YRAL"
     GSAV_LANG = GLANGUE
 
     Local Char YLANG(GLONLAN)
+    Local Integer OK
     YLANG = GLANGUE
+    OK = 0
 
-    # BKV : Fenêtre de saisie pour choisir le code langue (ex : FRA, ENG, SPA)
-    Call SAISIE(YLANG, "LAN", "Langue d'édition (ex: FRA, ENG)") From GESECRAN
+    # BKV : Fenêtre de saisie avec sélection des langues Sage X3 (Type "LAN")
+    Call SAICAR(YLANG, "Choix de la langue", "Langue d'édition", "LAN", 0, GLONLAN, "", OK) From GESECRAN
 
-    # BKV : Application de la langue choisie si la saisie n'est pas vide
-    If YLANG <> ""
+    # BKV : Application de la langue choisie si l'utilisateur a validé (OK = 2)
+    If OK = 2 & YLANG <> ""
         GLANGUE = toupper(YLANG)
     Endif
 Endif
