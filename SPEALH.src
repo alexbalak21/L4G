@@ -17,27 +17,28 @@ If dim([M:ALH0]COD) > 0 : WCOD = [M:ALH0]COD : Endif
 If WCOD = "" & dim(PARAM) > 0 : WCOD = PARAM(1) : Endif
 
 If WCOD = "YRAL"
-    # BKV : Sauvegarde de la langue globale initiale de l utilisateur
     If dim(GSAV_LANG) <= 0
         Global Char GSAV_LANG(GLONLAN)
     Endif
+
+    # BKV : N ouvre la fenetre de choix qu une seule fois (si GSAV_LANG est encore vide)
     If GSAV_LANG = ""
         GSAV_LANG = GLANGUE
-    Endif
 
-    Local Char YLANG(GLONLAN)
-    Local Integer OK
-    YLANG = GLANGUE
-    OK = 0
+        Local Char YLANG(GLONLAN)
+        Local Integer OK
+        YLANG = GLANGUE
+        OK = 0
 
-    # BKV : Ouverture de la fenetre de selection de langue avant le chargement du tableau
-    Call SAICAR(YLANG, "Choix de la langue", "Langue d edition", "LAN", 0, GLONLAN, "", OK) From GESECRAN
+        # BKV : Ouverture de la fenetre de selection de langue
+        Call SAICAR(YLANG, "Choix de la langue", "Langue d edition", "LAN", 0, GLONLAN, "", OK) From GESECRAN
 
-    # BKV : Bascule de la langue moteur (adxlang) et applicative (GLANGUE)
-    If OK = 2 & YLANG <> ""
-        YLANG = toupper(YLANG)
-        adxlang = YLANG
-        GLANGUE = YLANG
+        # BKV : Bascule de la langue moteur (adxlang) et applicative (GLANGUE)
+        If OK = 2 & YLANG <> ""
+            YLANG = toupper(YLANG)
+            adxlang = YLANG
+            GLANGUE = YLANG
+        Endif
     Endif
 Endif
 Return
