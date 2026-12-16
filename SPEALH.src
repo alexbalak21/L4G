@@ -13,7 +13,7 @@ Return
 # BKV : Fonction centralisee listant les requetes avec choix de langue
 Funprog YEST_TRADUISIBLE(WCOD)
 Value Char WCOD
-If find(WCOD, "YRAL", "YREQ2", "YREQ3")
+If find("YRAL")
     End 1
 Endif
 End 0
